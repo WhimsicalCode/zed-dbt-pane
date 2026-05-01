@@ -15,6 +15,7 @@ PORT=8501
 exec uv run --with streamlit \
     streamlit run zed/pane.py \
     --server.port "$PORT" \
+    --server.address 127.0.0.1 \
     --server.runOnSave true \
     --browser.gatherUsageStats false \
     --client.toolbarMode minimal \
