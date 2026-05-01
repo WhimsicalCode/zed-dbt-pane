@@ -1,0 +1,18 @@
+[
+  {
+    "label": "dbt: run selection",
+    "command": "bash",
+    "args": [
+      "-c",
+      "zed/run_query.py 2> >(tee local/zed_query_last.log >&2)"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    // Reuse the same terminal tab on every run rather than opening a new
+    // one each time. To get a right-split layout: cmd-J to open the
+    // terminal dock, cmd-d to split, click the right pane, run cmd-enter
+    // once — subsequent runs reuse that pane.
+    "use_new_terminal": false,
+    "reveal": "always",
+    "allow_concurrent_runs": false
+  }
+]
