@@ -75,6 +75,20 @@ Removes everything `install.sh` added. The cmd-enter keybinding in
 (if you installed it as a companion) live outside the workspace; remove
 those by hand.
 
+## Updates
+
+```bash
+cd ~/zed-dbt-pane
+git pull
+```
+
+Then apply updates to your Zed project
+
+```bash
+cd ~/path/to/your/zed/project
+bash ~/zed-dbt-pane/install.sh . --update
+```
+
 ## Requirements
 
 - dbt 1.5 or later (for `dbt show --inline --output json`).
