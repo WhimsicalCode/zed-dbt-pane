@@ -328,42 +328,43 @@ def write_success(
 def main() -> None:
     clear_result()
 
-    selection = read_sql()
-    if not selection:
-        write_error("no SQL to run (empty selection and no $ZED_FILE)")
-        sys.stderr.write("no SQL to run\n")
-        sys.exit(1)
-
-    if not is_select_only(selection):
-        write_error("refusing to run non-SELECT SQL", selection)
-        sys.stderr.write("refusing to run non-SELECT SQL\n")
-        sys.exit(1)
-
-    started = time.perf_counter()
+    # Any unexpected exception after clear_result() — including from read_sql()
+    # (e.g. FileNotFoundError if $ZED_FILE was deleted) — would otherwise leave
+    # the Streamlit pane stuck on a perpetual loading spinner. Catch broadly,
+    # write an error JSON, then re-raise so the traceback still surfaces.
+    selection = ""
     try:
-        with spinner("running"):
-            columns, rows, compiled = run_dbt_show(selection)
-    except QueryFailed as exc:
-        write_error(str(exc), selection)
-        sys.stderr.write(f"{exc}\n")
-        sys.exit(1)
+        selection = read_sql()
+        if not selection:
+            write_error("no SQL to run (empty selection and no $ZED_FILE)")
+            sys.stderr.write("no SQL to run\n")
+            sys.exit(1)
+
+        if not is_select_only(selection):
+            write_error("refusing to run non-SELECT SQL", selection)
+            sys.stderr.write("refusing to run non-SELECT SQL\n")
+            sys.exit(1)
+
+        started = time.perf_counter()
+        try:
+            with spinner("running"):
+                columns, rows, compiled = run_dbt_show(selection)
+        except QueryFailed as exc:
+            write_error(str(exc), selection)
+            sys.stderr.write(f"{exc}\n")
+            sys.exit(1)
+        duration = time.perf_counter() - started
+
+        write_success(selection, compiled, columns, rows, duration)
+        rel = (
+            RESULT_PATH.relative_to(WORKSPACE_ROOT)
+            if RESULT_PATH.is_relative_to(WORKSPACE_ROOT)
+            else RESULT_PATH
+        )
+        print(f"wrote {len(rows)} rows to {rel} in {duration:.2f}s")
     except Exception as exc:
-        # Defense in depth: any unexpected exception (subprocess crash, IO
-        # error, etc.) after clear_result() would otherwise leave the
-        # Streamlit pane stuck on a perpetual loading spinner. Write an
-        # error JSON, then re-raise so the traceback still surfaces in
-        # stderr / the log file.
         write_error(f"unexpected error: {type(exc).__name__}: {exc}", selection)
         raise
-    duration = time.perf_counter() - started
-
-    write_success(selection, compiled, columns, rows, duration)
-    rel = (
-        RESULT_PATH.relative_to(WORKSPACE_ROOT)
-        if RESULT_PATH.is_relative_to(WORKSPACE_ROOT)
-        else RESULT_PATH
-    )
-    print(f"wrote {len(rows)} rows to {rel} in {duration:.2f}s")
 
 
 if __name__ == "__main__":
