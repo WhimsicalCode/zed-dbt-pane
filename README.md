@@ -24,6 +24,10 @@ goes through `dbt show`, which uses your project's `profiles.yml` for
 auth and the dbt adapter for SQL dialect translation. The runner script
 itself only depends on Python's stdlib.
 
+## Demo
+
+<img width="6016" height="3382" alt="2026-05-03 14 47 01" src="https://github.com/user-attachments/assets/76bfec19-07b2-4588-8b0e-d9679b7e50ac" />
+
 ## Install
 
 ```bash
